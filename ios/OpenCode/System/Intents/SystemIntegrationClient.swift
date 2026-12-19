@@ -2,7 +2,6 @@ import AppIntents
 import ComposableArchitecture
 import CoreSpotlight
 import Foundation
-import Synchronization
 import UIKit
 import WidgetKit
 

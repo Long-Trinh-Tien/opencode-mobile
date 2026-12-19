@@ -4,7 +4,6 @@ import CryptoKit
 import Foundation
 import ImageIO
 import SwiftUI
-import Synchronization
 import UIKit
 import UniformTypeIdentifiers
 

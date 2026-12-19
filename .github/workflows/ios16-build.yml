@@ -1,0 +1,68 @@
+name: iOS16 unsigned build
+
+# Fork-only workflow (branch ios16): builds an unsigned IPA payload from the
+# official iOS app so it can be signed locally with ldid for TrollStore.
+# Upstream builds iOS via Xcode Cloud only; this file is new, never conflicts.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios16]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios16-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          ls /Applications | grep -i xcode || true
+          BEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$BEST" ]; then sudo xcode-select -s "$BEST"; fi
+          xcodebuild -version
+          xcrun swift --version
+
+      - name: Generate project (Keel)
+        working-directory: ios
+        run: ./scripts/ensure-project.sh
+
+      - name: Build unsigned (device)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ios/OpenCode.xcodeproj \
+            -scheme OpenCode \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build.log | grep -E 'error:|warning: |BUILD' || true
+          test -d build/Build/Products/Release-iphoneos/OpenCode.app
+
+      - name: Package Payload (main app only, no extensions)
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/OpenCode.app Payload/
+          rm -rf Payload/OpenCode.app/PlugIns
+          plutil -p Payload/OpenCode.app/Info.plist | grep -iE 'MinimumOSVersion|CFBundleExecutable|CFBundleIdentifier' || true
+          zip -qry opencode-mobile-ios16-unsigned.zip Payload
+          ls -lh opencode-mobile-ios16-unsigned.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencode-mobile-ios16-unsigned
+          path: opencode-mobile-ios16-unsigned.zip
+          retention-days: 14

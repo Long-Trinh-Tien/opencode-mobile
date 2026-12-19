@@ -10,7 +10,7 @@ let hotReload = Env.flag("HOT_RELOAD")
 let appStore = Env.flag("APP_STORE")
 let appStoreConditions: Settings = appStore ? .compilationConditions(["APP_STORE"]) : Settings([])
 
-let platform = Platform.iOS("16.0")
+let platform = Platform.iOS("16.2")
 let signing = Settings.signing(team: "5NZ4Q7NXJ4")
 /// TestFlight builds stay on 9.0.0, far above any App Store version: Apple closes a version
 /// to new uploads once the App Store approves it, and TestFlight has to keep uploading.
@@ -161,7 +161,7 @@ var openCode = AppTarget(
         runeKit.product("RuneMermaidKit"),
         runeKit.product("RuneSVGKit"),
     ] + (appStore ? [] : [scrawlKit.product()]),
-    embed: [openCodeShare, openCodeWidgets, openCodeNotifications],
+    embed: [openCodeShare, openCodeNotifications],
     entitlements: .file(
         "OpenCode/OpenCode.entitlements",
         asserting: [
@@ -416,7 +416,6 @@ keelExport(
             openCode,
             openCodeShare,
             openCodeNotifications,
-            openCodeWidgets,
             openCodeTests,
             openCodeUITests,
         ],

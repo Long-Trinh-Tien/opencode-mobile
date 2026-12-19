@@ -162,7 +162,7 @@ var openCode = AppTarget(
         runeKit.product("RuneMermaidKit"),
         runeKit.product("RuneSVGKit"),
     ] + (appStore ? [] : [scrawlKit.product()]),
-    embed: [openCodeShare, openCodeNotifications],
+    embed: [openCodeNotifications],
     entitlements: .file(
         "OpenCode/OpenCode.entitlements",
         asserting: [
@@ -415,7 +415,6 @@ keelExport(
             <> .set("EAGER_LINKING", true, in: .debug),
         targets: [
             openCode,
-            openCodeShare,
             openCodeNotifications,
             openCodeTests,
             openCodeUITests,

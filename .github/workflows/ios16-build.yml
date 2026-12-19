@@ -38,7 +38,7 @@ jobs:
 
       - name: Build unsigned (device)
         run: |
-          set -o pipefail
+          ec=0
           xcodebuild build \
             -skipMacroValidation \
             -project ios/OpenCode.xcodeproj \
@@ -50,7 +50,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            2>&1 | tee build.log | grep -E 'error:|warning: |BUILD' || true
+            > build.log 2>&1 || ec=$?
+          grep -E 'error:' build.log | head -80 || true
+          tail -5 build.log
+          echo "xcodebuild_exit=$ec"
+          test "$ec" -eq 0
           test -d build/Build/Products/Release-iphoneos/OpenCode.app
 
       - name: Package Payload (main app only, no extensions)

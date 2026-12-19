@@ -40,6 +40,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build \
+            -skipMacroValidation \
             -project ios/OpenCode.xcodeproj \
             -scheme OpenCode \
             -configuration Release \

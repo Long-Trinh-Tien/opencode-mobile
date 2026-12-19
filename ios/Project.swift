@@ -96,6 +96,7 @@ let openCodeNotifications = ExtensionTarget(
     bundleID: "ai.opencode.mobilecode.notifications",
     sharedSources: [
         "OpenCode/Core/AppGroup.swift",
+        "OpenCode/Core/SynchronizationCompat.swift",
         "OpenCode/System/Notifications/AppBadgeLedger.swift",
         "OpenCode/System/Notifications/NotificationCrypto.swift",
         "OpenCode/System/Notifications/NotificationKeyStore.swift",

@@ -4,14 +4,22 @@ import UIKit
 /// New pushed over Home in SwiftUI). `SessionDrawerViewController` sets it while
 /// Settings covers Home at rest (`SettingsCover`); continuous animations beneath
 /// read it to pause.
+@available(iOS 17.0, *)
 nonisolated struct ScreenCoveredTrait: UITraitDefinition {
   static let defaultValue = false
 }
 
 extension UITraitCollection {
-  nonisolated var isScreenCovered: Bool { self[ScreenCoveredTrait.self] }
+  nonisolated var isScreenCovered: Bool {
+    if #available(iOS 17.0, *) {
+      self[ScreenCoveredTrait.self]
+    } else {
+      false
+    }
+  }
 }
 
+@available(iOS 17.0, *)
 extension UIMutableTraits {
   nonisolated var isScreenCovered: Bool {
     get { self[ScreenCoveredTrait.self] }

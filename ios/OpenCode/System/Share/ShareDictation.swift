@@ -1,7 +1,6 @@
 import AVFAudio
 import Foundation
 import Observation
-import Synchronization
 
 // Compiled into both OpenCode and OpenCodeShare (no TCA, Dependencies or Sharing).
 // Holds the shared App Group switch, PCM conversion, pre-model audio buffering, transcript joining, and the observable dictation controller.
@@ -482,6 +481,7 @@ struct ShareDictationClient {
 /// lock or left to cancel; a tap locks hands-free. The words stay here,
 /// never in the draft, until Stop or Send lands them after what was typed;
 /// Cancel leaves the draft exactly as it was.
+@available(iOS 17.0, *)
 @MainActor @Observable
 final class ShareDictationController {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor

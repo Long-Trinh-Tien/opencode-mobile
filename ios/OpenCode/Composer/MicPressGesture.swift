@@ -185,19 +185,24 @@ struct HoldToDictateButton<Label: View>: View {
     // testing, which otherwise hands a touch on the mic's right side to the
     // Send or Call button beside it, whose target reaches about 13 pt past
     // its frame (OC-471). The press itself stays the recognizer's.
-    Button {} label: {
-      label.gesture(
-        MicPressGesture(
-          isEnabled: isEnabled,
-          callbacks: MicPressCallbacks(
-            onBegan: onBegan, onDrag: onDrag, onArmed: onArmed,
-            onReleased: onReleased, onLocked: onLocked, onInterrupted: onInterrupted,
-            onTouchDown: onTouchDown
+    if #available(iOS 18.0, *) {
+      Button {} label: {
+        label.gesture(
+          MicPressGesture(
+            isEnabled: isEnabled,
+            callbacks: MicPressCallbacks(
+              onBegan: onBegan, onDrag: onDrag, onArmed: onArmed,
+              onReleased: onReleased, onLocked: onLocked, onInterrupted: onInterrupted,
+              onTouchDown: onTouchDown
+            )
           )
         )
-      )
+      }
+      .buttonStyle(ClaimsTouch())
+    } else {
+      Button {} label: { label }
+        .buttonStyle(ClaimsTouch())
     }
-    .buttonStyle(ClaimsTouch())
   }
 }
 
@@ -206,6 +211,7 @@ private struct ClaimsTouch: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View { configuration.label }
 }
 
+@available(iOS 18.0, *)
 struct MicPressGesture: UIGestureRecognizerRepresentable {
   /// Off while a recording is hands-free: the bar over the mic owns those
   /// touches, so none falls through to start another.

@@ -6,19 +6,23 @@
 // equivalent for this app's uses (flags, counters, guarded state), just
 // slower than the lock-free stdlib versions. Ordering arguments are accepted
 // and ignored (the lock makes every operation sequentially consistent).
+//
+// NOTE: the project compiles with defaultIsolation(.mainActor), which would
+// make these types' members main-actor isolated. Every member is therefore
+// explicitly nonisolated, matching the stdlib types' isolation.
 
 import Foundation
 
 /// Minimal stand-in for `Synchronization.Mutex` (iOS 18+).
 final class Mutex<Value>: @unchecked Sendable {
-  private let lock = NSLock()
-  private var value: Value
+  private nonisolated(unsafe) let lock = NSLock()
+  private nonisolated(unsafe) var value: Value
 
-  init(_ value: Value) {
+  nonisolated init(_ value: Value) {
     self.value = value
   }
 
-  func withLock<R>(_ body: (inout Value) throws -> R) rethrows -> R {
+  nonisolated func withLock<R>(_ body: (inout Value) throws -> R) rethrows -> R {
     lock.lock()
     defer { lock.unlock() }
     return try body(&value)
@@ -36,26 +40,26 @@ enum AtomicUpdateOrdering {
 
 /// Minimal stand-in for `Synchronization.Atomic` (iOS 18+).
 final class Atomic<Value>: @unchecked Sendable {
-  private let lock = NSLock()
-  private var value: Value
+  private nonisolated(unsafe) let lock = NSLock()
+  private nonisolated(unsafe) var value: Value
 
-  init(_ value: Value) {
+  nonisolated init(_ value: Value) {
     self.value = value
   }
 
-  func load(ordering: AtomicUpdateOrdering) -> Value {
+  nonisolated func load(ordering: AtomicUpdateOrdering) -> Value {
     lock.lock()
     defer { lock.unlock() }
     return value
   }
 
-  func store(_ newValue: Value, ordering: AtomicUpdateOrdering) {
+  nonisolated func store(_ newValue: Value, ordering: AtomicUpdateOrdering) {
     lock.lock()
     value = newValue
     lock.unlock()
   }
 
-  func exchange(_ newValue: Value, ordering: AtomicUpdateOrdering) -> (oldValue: Value, newValue: Value) {
+  nonisolated func exchange(_ newValue: Value, ordering: AtomicUpdateOrdering) -> (oldValue: Value, newValue: Value) {
     lock.lock()
     defer { lock.unlock() }
     let old = value
@@ -65,7 +69,7 @@ final class Atomic<Value>: @unchecked Sendable {
 }
 
 extension Atomic where Value: FixedWidthInteger {
-  func wrappingAdd(_ operand: Value, ordering: AtomicUpdateOrdering) -> (oldValue: Value, newValue: Value) {
+  nonisolated func wrappingAdd(_ operand: Value, ordering: AtomicUpdateOrdering) -> (oldValue: Value, newValue: Value) {
     lock.lock()
     defer { lock.unlock() }
     let old = value
@@ -73,7 +77,7 @@ extension Atomic where Value: FixedWidthInteger {
     return (oldValue: old, newValue: value)
   }
 
-  func wrappingSubtract(_ operand: Value, ordering: AtomicUpdateOrdering) -> (oldValue: Value, newValue: Value) {
+  nonisolated func wrappingSubtract(_ operand: Value, ordering: AtomicUpdateOrdering) -> (oldValue: Value, newValue: Value) {
     lock.lock()
     defer { lock.unlock() }
     let old = value

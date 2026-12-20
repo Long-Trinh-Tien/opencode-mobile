@@ -21,6 +21,14 @@ no Developer Mode, no JIT needed — native SwiftUI app).
    call sites outside the helper are only touched when the compiler rejects them.
 4. Further availability fixes — one commit per API family, guarded at the call site.
 
+## Server version target
+
+- Host PC upgraded to `2.6.3` (latest) once the IPA is ready: the mobile app's
+  pairing flow follows the current V2 contract, so pairing is tested against
+  2.6.x, not the older 2.4.2 that was installed when the port started.
+- Upgrade is done with a controlled service restart after the build is green;
+  the Safari polyfill proxy on 49375 is re-checked afterwards.
+
 ## Deliberately NOT changed in source
 
 - Extensions (Share / Notifications / Widgets): targets stay in `Project.swift`.

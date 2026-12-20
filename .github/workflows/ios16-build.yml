@@ -19,6 +19,10 @@ jobs:
   build:
     runs-on: macos-26
     timeout-minutes: 60
+    env:
+      # Upstream App Store variant: drops ScrawlKit (min iOS 18) and the
+      # WhatsNew/SignalField sources. Read by Keel at project-generate time.
+      APP_STORE: "1"
     steps:
       - uses: actions/checkout@v4
         with:

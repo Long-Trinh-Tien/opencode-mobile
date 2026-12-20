@@ -64,7 +64,7 @@ final class Atomic<Value>: @unchecked Sendable {
   }
 }
 
-extension Atomic where Value: BinaryInteger {
+extension Atomic where Value: FixedWidthInteger {
   func wrappingAdd(_ operand: Value, ordering: AtomicUpdateOrdering) -> (oldValue: Value, newValue: Value) {
     lock.lock()
     defer { lock.unlock() }

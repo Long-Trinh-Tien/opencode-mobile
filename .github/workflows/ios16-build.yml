@@ -59,15 +59,27 @@ jobs:
 
       - name: Package Payload (main app only, no extensions)
         run: |
+          set -euo pipefail
+          APP=build/Build/Products/Release-iphoneos/OpenCode.app
+          test -x "$APP/OpenCode"
+          test -s "$APP/Info.plist"
+          plutil -p "$APP/Info.plist" | grep -E 'MinimumOSVersion|CFBundleExecutable|CFBundleIdentifier'
+          MINOS=$(plutil -extract MinimumOSVersion raw "$APP/Info.plist")
+          echo "MinimumOSVersion=$MINOS"
+          test "$MINOS" = "16.2"
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/OpenCode.app Payload/
+          cp -R "$APP" Payload/
           rm -rf Payload/OpenCode.app/PlugIns
-          plutil -p Payload/OpenCode.app/Info.plist | grep -iE 'MinimumOSVersion|CFBundleExecutable|CFBundleIdentifier' || true
+          test ! -e Payload/OpenCode.app/PlugIns
           zip -qry opencode-mobile-ios16-unsigned.zip Payload
           ls -lh opencode-mobile-ios16-unsigned.zip
+          SIZE=$(stat -f%z opencode-mobile-ios16-unsigned.zip)
+          echo "zip_bytes=$SIZE"
+          test "$SIZE" -gt 1048576
 
       - uses: actions/upload-artifact@v4
         with:
           name: opencode-mobile-ios16-unsigned
           path: opencode-mobile-ios16-unsigned.zip
           retention-days: 14
+          if-no-files-found: error
